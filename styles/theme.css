@@ -1,0 +1,98 @@
+/* Theme-aware component styles */
+
+/* Dashboard Layout */
+.dashboard-layout {
+  background-color: var(--color-bg-main) !important;
+}
+
+/* Sidebar */
+.sidebar,
+.sidebar-container,
+nav.sidebar {
+  background-color: var(--color-bg-sidebar) !important;
+}
+
+/* Cards - only apply to explicit .card class, not all bg-white elements */
+.card {
+  background-color: var(--color-bg-card);
+}
+
+/* Hover states */
+.hover-theme:hover {
+  background-color: var(--color-bg-hover) !important;
+}
+
+/* Menu items */
+.menu-item:hover,
+.nav-item:hover {
+  background-color: var(--color-bg-hover) !important;
+}
+
+/* Active menu items */
+.menu-item.active,
+.nav-item.active {
+  background-color: var(--color-primary-100) !important;
+  color: var(--color-primary-700) !important;
+}
+
+/* Text colors */
+.text-theme-primary {
+  color: var(--color-text-primary) !important;
+}
+
+.text-theme-secondary {
+  color: var(--color-text-secondary) !important;
+}
+
+/* Buttons */
+.btn-primary {
+  background: linear-gradient(135deg, var(--color-primary-500), var(--color-primary-600)) !important;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--color-primary-600), var(--color-primary-700)) !important;
+}
+
+/* Borders */
+.border-theme {
+  border-color: var(--color-primary-200) !important;
+}
+
+/* Shadows with theme color */
+.shadow-theme {
+  box-shadow: 0 4px 6px -1px rgba(var(--color-primary-500-rgb), 0.1),
+              0 2px 4px -1px rgba(var(--color-primary-500-rgb), 0.06) !important;
+}
+
+/* ============================================
+   DARK MODE - Theme-specific overrides
+   ============================================ */
+
+/* Dark sidebar */
+html.dark .sidebar,
+html.dark .sidebar-container,
+html.dark nav.sidebar {
+  border-color: #334155 !important;
+}
+
+/* Dark active menu items */
+html.dark .menu-item.active,
+html.dark .nav-item.active {
+  background-color: var(--color-primary-900) !important;
+  color: var(--color-primary-300) !important;
+}
+
+/* Dark card borders */
+html.dark .card {
+  border-color: #334155;
+}
+
+html.dark .card-bordered {
+  border-color: #334155 !important;
+}
+
+/* Dark theme borders */
+html.dark .border-theme {
+  border-color: #334155 !important;
+}
+

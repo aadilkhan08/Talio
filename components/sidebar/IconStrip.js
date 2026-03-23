@@ -1,0 +1,411 @@
+'use client'
+
+import { usePathname } from 'next/navigation'
+import Link from 'next/link'
+import {
+  HiOutlineChevronRight,
+  HiOutlineCog6Tooth,
+  HiOutlineArrowRightOnRectangle,
+  HiOutlineUserCircle,
+  HiOutlineInformationCircle,
+} from 'react-icons/hi2'
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { useRouter } from 'next/navigation'
+import { getMenuItemsForRole } from '@/utils/roleBasedMenus'
+import { useUnreadMessages } from '@/contexts/UnreadMessagesContext'
+import { useChatWidget } from '@/contexts/ChatWidgetContext'
+import { usePageTransition } from '@/contexts/PageTransitionContext'
+import UnreadBadge from '@/components/UnreadBadge'
+import toast from '@/utils/toast'
+import { Chip, Tooltip, Avatar } from '@heroui/react'
+
+// Badge component for sidebar counts
+function SidebarBadge({ count }) {
+  if (!count || count <= 0) return null
+  return (
+    <Chip size="sm" color="danger" variant="flat" className="absolute -top-3 -right-3 min-w-4 h-4 text-[9px] z-10 px-1">
+      {count > 99 ? '99+' : count}
+    </Chip>
+  )
+}
+
+export default function IconStrip({ onExpandClick, sidebarCounts = {}, isDepartmentHead = false, isTeamLeader = false }) {
+  const pathname = usePathname()
+  const router = useRouter()
+  const [user, setUser] = useState(null)
+  const [mounted, setMounted] = useState(false)
+  const [isDesktopApp, setIsDesktopApp] = useState(false)
+  const { unreadCount } = useUnreadMessages()
+  const { toggleWidget } = useChatWidget()
+  const { startNavigation, isNavigating, targetPath } = usePageTransition()
+  const [tooltipContent, setTooltipContent] = useState(null)
+  const tooltipY = useRef(0)
+  const tooltipRef = useRef(null)
+  const menuContainerRef = useRef(null)
+
+  // Load user only once on mount
+  useEffect(() => {
+    setMounted(true)
+    const userData = localStorage.getItem('user')
+    if (userData) {
+      const parsedUser = JSON.parse(userData)
+      setUser(parsedUser)
+    }
+    setIsDesktopApp(typeof window !== 'undefined' && (window.electronAPI !== undefined || window.isElectron === true))
+  }, [])
+
+  // Get menu items based on user role (memoized)
+  const menuItems = useMemo(() => {
+    if (!user) return []
+
+    // For admin users, keep admin role even if they're department heads (they should see both Employees and Team)
+    // For other users, switch to department_head role if they're a department head
+    const effectiveRole = (isDepartmentHead && user.role !== 'admin') ? 'department_head' : user.role
+    let baseMenuItems = getMenuItemsForRole(effectiveRole)
+
+    if (isDepartmentHead) {
+      const teamSubmenu = [
+        { name: 'Team Members', path: '/dashboard/team/members' },
+        { name: 'Team Ratings', path: '/dashboard/performance/ratings' },
+        { name: 'Team Goals', path: '/dashboard/performance/goals' },
+        { name: 'Performance Reports', path: '/dashboard/performance/reports' },
+        { name: 'Geofencing', path: '/dashboard/team/geofencing' }
+      ]
+      // If also a team leader, add My Teams
+      if (isTeamLeader) {
+        teamSubmenu.splice(1, 0, { name: 'My Teams', path: '/dashboard/team/my-teams' })
+      }
+      const teamMenuItem = {
+        name: 'Team',
+        icon: require('react-icons/hi2').HiOutlineUsers,
+        path: '/dashboard/team/members',
+        group: 'Main',
+        submenu: teamSubmenu
+      }
+
+      const attendanceMenuIndex = baseMenuItems.findIndex(item => item.name === 'Attendance & Leaves')
+      if (attendanceMenuIndex !== -1) {
+        baseMenuItems = [...baseMenuItems]
+        // For admin with dept head, merge admin's attendance submenu with team attendance
+        const currentSubmenu = baseMenuItems[attendanceMenuIndex].submenu || []
+        const hasTeamAttendance = currentSubmenu.some(item => item.path === '/dashboard/attendance/team')
+
+        if (!hasTeamAttendance) {
+          // Add Team Attendance after My Attendance
+          const myAttendanceIndex = currentSubmenu.findIndex(item => item.path === '/dashboard/attendance')
+          const newSubmenu = [...currentSubmenu]
+          newSubmenu.splice(myAttendanceIndex + 1, 0, { name: 'Team Attendance', path: '/dashboard/attendance/team' })
+          baseMenuItems[attendanceMenuIndex] = {
+            ...baseMenuItems[attendanceMenuIndex],
+            submenu: newSubmenu
+          }
+        }
+      }
+
+      return [
+        baseMenuItems[0],
+        teamMenuItem,
+        ...baseMenuItems.slice(1)
+      ]
+    }
+
+    // Team leader (not dept head) gets a My Teams section
+    if (isTeamLeader) {
+      const myTeamsMenuItem = {
+        name: 'My Teams',
+        icon: require('react-icons/hi2').HiOutlineUsers,
+        path: '/dashboard/team/my-teams',
+        group: 'Main',
+      }
+
+      return [
+        baseMenuItems[0],
+        myTeamsMenuItem,
+        ...baseMenuItems.slice(1)
+      ]
+    }
+
+    return baseMenuItems
+  }, [user, isDepartmentHead, isTeamLeader])
+
+  const handleLinkClick = (path) => {
+    if (path && path !== pathname) {
+      startNavigation(path)
+    }
+  }
+
+  // Helper to check if a menu item is active (optimistic highlight during navigation)
+  const effectivePath = (isNavigating && targetPath) ? targetPath : pathname
+  const isMenuItemActive = (item) => {
+    if (item.path === effectivePath) return true
+    if (item.submenu) {
+      return item.submenu.some(subItem => subItem.path === effectivePath)
+    }
+    return false
+  }
+
+  // Helper to get badge count for a menu item
+  const getBadgeCount = (itemName) => {
+    switch (itemName) {
+      case 'Projects':
+        return (sidebarCounts.projects || 0) + (sidebarCounts.tasks || 0)
+      case 'Attendance & Leaves':
+        return (sidebarCounts.leaves || 0) + (sidebarCounts.attendance || 0)
+      case 'Expenses':
+        return sidebarCounts.expenses || 0
+      case 'Helpdesk':
+        return sidebarCounts.helpdesk || 0
+      case 'Notifications':
+        return sidebarCounts.notifications || 0
+      default:
+        return 0
+    }
+  }
+
+  if (!mounted) {
+    return null
+  }
+
+  const getUserInitials = () => {
+    const firstName = user?.firstName || ''
+    const lastName = user?.lastName || ''
+    if (firstName || lastName) {
+      return `${firstName[0] || ''}${lastName[0] || ''}`.toUpperCase()
+    }
+    return user?.email?.[0]?.toUpperCase() || 'U'
+  }
+
+  const handleLogout = () => {
+    const token = localStorage.getItem('token')
+    if (token) {
+      fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` },
+      }).catch(() => {})
+    }
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+    localStorage.removeItem('userId')
+    document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT'
+    toast.success('Logged out successfully')
+    router.push('/login')
+  }
+
+  return (
+    <>
+      {/* Icon Strip - Always visible on desktop */}
+      <aside
+        data-vt-sidebar
+        className="hidden lg:flex fixed inset-y-0 left-0 z-[8] flex-col h-screen w-[4.5rem] shadow-[0_4px_16px_rgba(15,23,42,0.08)]"
+        style={{
+          backgroundColor: 'var(--color-bg-sidebar)'
+        }}
+      >
+        {/* Logo Section */}
+        <div className="flex flex-col items-center pt-3 pb-1 flex-shrink-0">
+          <img
+            src="/assets/lanyard-card-logo.webp"
+            alt="Talio"
+            className="h-9 w-auto object-contain"
+          />
+        </div>
+
+        {/* Menu Icons */}
+        <div ref={menuContainerRef} className="flex-1 overflow-y-auto scrollbar-hide py-4 px-2 space-y-1">
+          {/* Expand sidebar - styled like a menu item */}
+          <Tooltip content="Expand Menu" placement="right" delay={200} closeDelay={0}>
+            <button
+              onClick={() => onExpandClick(null)}
+              className="w-full flex items-center justify-center p-2.5 rounded-xl transition-all duration-200 hover:bg-black/10 dark:hover:bg-white/10"
+              style={{ backgroundColor: 'var(--color-primary-100)' }}
+            >
+              <HiOutlineChevronRight className="w-6 h-6" style={{ color: 'var(--color-primary-600)' }} />
+            </button>
+          </Tooltip>
+
+          {/* Profile avatar */}
+          <Tooltip content={user?.firstName ? `${user.firstName} ${user.lastName || ''}` : 'Profile'} placement="right" delay={200} closeDelay={0}>
+            <Link
+              href="/dashboard/profile"
+              onClick={() => handleLinkClick('/dashboard/profile')}
+              className="w-full flex items-center justify-center p-1.5 rounded-xl transition-all duration-200 group hover:bg-black/10 dark:hover:bg-white/10"
+              style={{
+                backgroundColor: effectivePath === '/dashboard/profile' ? 'var(--color-primary-500)' : 'transparent',
+              }}
+            >
+              <Avatar
+                size="sm"
+                src={user?.profilePicture}
+                name={getUserInitials()}
+                className="w-8 h-8 text-xs"
+                style={{
+                  backgroundColor: effectivePath === '/dashboard/profile' ? 'white' : 'var(--color-primary-500)',
+                  color: effectivePath === '/dashboard/profile' ? 'var(--color-primary-500)' : 'white',
+                }}
+              />
+            </Link>
+          </Tooltip>
+
+          <div className="my-2 mx-2 border-t" style={{ borderColor: 'var(--color-primary-200)' }} />
+
+          {menuItems.map((item, index) => {
+            const isActive = isMenuItemActive(item)
+            const badgeCount = getBadgeCount(item.name)
+            const showGroupDivider = item.group && index > 0 && menuItems[index - 1]?.group !== item.group
+
+            let iconButton
+
+            // Special handling for Chat on desktop - opens widget instead of navigating
+            if (item.name === 'Chat') {
+              iconButton = (
+                <Tooltip
+                  content={item.name}
+                  placement="right"
+                  delay={200}
+                  closeDelay={0}
+                >
+                  <button
+                    onClick={() => toggleWidget('sidebar')}
+                    className={`w-full flex items-center justify-center p-2.5 rounded-xl transition-all duration-200 group relative hover:bg-black/10 dark:hover:bg-white/10`}
+                    style={{
+                      backgroundColor: 'var(--color-primary-100)',
+                    }}
+                  >
+                    <div className="relative">
+                      <item.icon className="w-6 h-6 group-hover:text-white" style={{ color: 'var(--color-primary-600)' }} />
+                      {unreadCount > 0 && <UnreadBadge count={unreadCount} />}
+                    </div>
+                  </button>
+                </Tooltip>
+              )
+            } else if (item.submenu) {
+              // For items with submenu, clicking expands the sliding sidebar
+              iconButton = (
+                <Tooltip
+                  content={item.name}
+                  placement="right"
+                  delay={200}
+                  closeDelay={0}
+                >
+                  <button
+                    onClick={() => onExpandClick(item.name, index)}
+                    className={`w-full flex items-center justify-center p-2.5 rounded-xl transition-all duration-200 group relative hover:bg-black/10 dark:hover:bg-white/10`}
+                    style={{
+                      backgroundColor: isActive ? 'var(--color-primary-500)' : 'var(--color-primary-100)',
+                    }}
+                  >
+                    <div className="relative">
+                      <item.icon
+                        className="w-6 h-6 group-hover:text-white"
+                        style={{ color: isActive ? 'white' : 'var(--color-primary-600)' }}
+                      />
+                      <SidebarBadge count={badgeCount} />
+                    </div>
+                  </button>
+                </Tooltip>
+              )
+            } else {
+              // Regular menu items - navigate directly
+              iconButton = (
+                <Tooltip
+                  content={item.name}
+                  placement="right"
+                  delay={200}
+                  closeDelay={0}
+                >
+                  <Link
+                    href={item.path}
+                    onClick={() => handleLinkClick(item.path)}
+                    className={`w-full flex items-center justify-center p-2.5 rounded-xl transition-all duration-200 group relative hover:bg-black/10 dark:hover:bg-white/10`}
+                    style={{
+                      backgroundColor: isActive ? 'var(--color-primary-500)' : 'var(--color-primary-100)',
+                    }}
+                  >
+                    <div className="relative">
+                      <item.icon
+                        className="w-6 h-6 group-hover:text-white"
+                        style={{ color: isActive ? 'white' : 'var(--color-primary-600)' }}
+                      />
+                      <SidebarBadge count={badgeCount} />
+                    </div>
+                  </Link>
+                </Tooltip>
+              )
+            }
+
+            return (
+              <div key={item.name}>
+                {showGroupDivider && (
+                  <div className="my-2 mx-2 border-t" style={{ borderColor: 'var(--color-primary-200)' }} />
+                )}
+                {iconButton}
+              </div>
+            )
+          })}
+
+          {/* Divider + Settings / Logout - bottom of menu */}
+          <div className="my-2 mx-2 border-t" style={{ borderColor: 'var(--color-primary-200)' }} />
+
+          <Tooltip content="Settings" placement="right" delay={200} closeDelay={0}>
+            <Link
+              href="/dashboard/settings"
+              onClick={() => handleLinkClick('/dashboard/settings')}
+              className="w-full flex items-center justify-center p-2.5 rounded-xl transition-all duration-200 group hover:bg-black/10 dark:hover:bg-white/10"
+              style={{
+                backgroundColor: effectivePath === '/dashboard/settings' ? 'var(--color-primary-500)' : 'color-mix(in srgb, var(--color-primary-100) 60%, transparent)',
+              }}
+            >
+              <HiOutlineCog6Tooth
+                className="w-5 h-5 group-hover:text-white transition-colors"
+                style={{ color: effectivePath === '/dashboard/settings' ? 'white' : 'var(--color-primary-600)' }}
+              />
+            </Link>
+          </Tooltip>
+
+          {isDesktopApp && (
+            <Tooltip content="App Info" placement="right" delay={200} closeDelay={0}>
+              <Link
+                href="/dashboard/app-info"
+                onClick={() => handleLinkClick('/dashboard/app-info')}
+                className="w-full flex items-center justify-center p-2.5 rounded-xl transition-all duration-200 group hover:bg-black/10 dark:hover:bg-white/10"
+                style={{
+                  backgroundColor: effectivePath === '/dashboard/app-info' ? 'var(--color-primary-500)' : 'color-mix(in srgb, var(--color-primary-100) 60%, transparent)',
+                }}
+              >
+                <HiOutlineInformationCircle
+                  className="w-5 h-5 group-hover:text-white transition-colors"
+                  style={{ color: effectivePath === '/dashboard/app-info' ? 'white' : 'var(--color-primary-600)' }}
+                />
+              </Link>
+            </Tooltip>
+          )}
+
+          <Tooltip content="Logout" placement="right" delay={200} closeDelay={0}>
+            <button
+              onClick={handleLogout}
+              className="w-full flex items-center justify-center p-2.5 rounded-xl transition-all duration-200 group hover:bg-danger-100 dark:hover:bg-danger-900/30"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--color-primary-100) 60%, transparent)',
+              }}
+            >
+              <HiOutlineArrowRightOnRectangle className="w-5 h-5 text-danger-500 group-hover:text-danger-600 transition-colors" />
+            </button>
+          </Tooltip>
+        </div>
+
+      </aside>
+
+      {/* Tooltip for hover state */}
+      {tooltipContent && (
+        <div
+          ref={tooltipRef}
+          className="fixed left-[4.5rem] ml-2 px-2 py-1 bg-default-900 text-white text-xs rounded pointer-events-none whitespace-nowrap z-[100] shadow-lg"
+          style={{ top: tooltipY.current, transform: 'translateY(-50%)' }}
+        >
+          {tooltipContent}
+          <div className="absolute top-1/2 -left-1 -translate-y-1/2 border-4 border-transparent border-r-default-900"></div>
+        </div>
+      )}
+    </>
+  )
+}

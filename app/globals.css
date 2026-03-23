@@ -1,0 +1,1927 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================
+   FORCED INPUT BORDERS - Light & Dark Mode
+   ============================================ */
+
+/* Light mode: dark border for contrast on native inputs */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="tel"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="month"],
+input[type="week"],
+input[type="url"],
+input[type="search"],
+select,
+textarea {
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 0.5rem;
+}
+
+/* Dark mode: lighter border for contrast on native inputs */
+html.dark input[type="text"],
+html.dark input[type="email"],
+html.dark input[type="password"],
+html.dark input[type="tel"],
+html.dark input[type="number"],
+html.dark input[type="date"],
+html.dark input[type="time"],
+html.dark input[type="datetime-local"],
+html.dark input[type="month"],
+html.dark input[type="week"],
+html.dark input[type="url"],
+html.dark input[type="search"],
+html.dark select,
+html.dark textarea {
+  border: 1px solid #3E5166 !important;
+}
+
+/* HeroUI component wrappers - Light mode (high specificity to override .border-default-200) */
+div[data-slot="input-wrapper"],
+button[data-slot="trigger"],
+div[data-slot="input-wrapper"].border-default-200,
+button[data-slot="trigger"].border-default-200 {
+  border: 1px solid #CBD5E1 !important;
+}
+
+/* HeroUI component wrappers - Dark mode (high specificity) */
+html.dark div[data-slot="input-wrapper"],
+html.dark button[data-slot="trigger"],
+html.dark div[data-slot="input-wrapper"].border-default-200,
+html.dark button[data-slot="trigger"].border-default-200 {
+  border: 1px solid #3E5166 !important;
+}
+
+/* HeroUI inner input elements should NOT have their own border (wrapper handles it) */
+[data-slot="input-wrapper"] input,
+[data-slot="input-wrapper"] textarea {
+  border: none !important;
+}
+
+/* Search overlay input - no borders at all */
+.search-overlay-input div[data-slot="input-wrapper"],
+html.dark .search-overlay-input div[data-slot="input-wrapper"],
+.search-overlay-input div[data-slot="input-wrapper"].border-default-200,
+html.dark .search-overlay-input div[data-slot="input-wrapper"].border-default-200 {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.search-overlay-input div[data-slot="input-wrapper"] input {
+  outline: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+/* Page transition spinner */
+@keyframes page-spin {
+  to { transform: rotate(360deg); }
+}
+.page-transition-spinner {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  border: 3px solid rgba(148, 163, 184, 0.3);
+  border-top-color: var(--color-primary-500, #3B82F6);
+  animation: page-spin 0.75s linear infinite;
+}
+
+/* MIRA pill animated gradient */
+@keyframes mira-gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ============================================
+   GLOBAL FONT FAMILY - Montserrat
+   ============================================ */
+:root {
+  --font-montserrat: 'Montserrat', system-ui, sans-serif;
+  --font-inter: 'Inter', system-ui, sans-serif;
+  --font-raleway: 'Raleway', system-ui, sans-serif;
+  --font-poppins: 'Poppins', system-ui, sans-serif;
+  --font-caveat: 'Caveat', cursive;
+  --font-dancing-script: 'Dancing Script', cursive;
+  --font-indie-flower: 'Indie Flower', cursive;
+  --font-patrick-hand: 'Patrick Hand', cursive;
+  --font-shadows-into-light: 'Shadows Into Light', cursive;
+}
+
+/* Apply Montserrat globally */
+html, body {
+  font-family: var(--font-montserrat);
+}
+
+* {
+  font-family: inherit;
+}
+
+/* ============================================
+   MOBILE OPTIMIZATIONS - Global Auto-Fixes
+   ============================================ */
+
+/* Auto-fix ALL inputs to prevent iOS zoom (16px minimum) */
+@media (max-width: 767px) {
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  input[type="number"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="url"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Auto-fix ALL tables for mobile horizontal scroll */
+  table:not(.no-mobile-scroll) {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  table:not(.no-mobile-scroll) thead {
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 10;
+  }
+  
+  table:not(.no-mobile-scroll) th,
+  table:not(.no-mobile-scroll) td {
+    white-space: nowrap;
+    padding: 0.75rem;
+  }
+}
+
+/* Improved touch targets (minimum 44x44px for mobile) */
+@media (max-width: 767px) {
+  .btn,
+  button:not(.toggle-switch):not(.toggle-btn):not([class*="rounded-full"]),
+  a[role="button"] {
+    min-height: 44px;
+  }
+  
+  /* Ensure toggle switches don't get inflated */
+  .toggle-switch,
+  .toggle-btn,
+  label.relative input[type="checkbox"] + div,
+  div[class*="w-11"][class*="h-6"][class*="rounded-full"],
+  div[class*="w-10"][class*="h-5"][class*="rounded-full"] {
+    min-height: auto !important;
+    max-height: 24px !important;
+  }
+}
+
+/* ============================================
+   TOGGLE SWITCH - Mobile Optimized
+   ============================================ */
+.toggle-switch,
+.toggle-btn {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  min-height: 22px !important;
+  max-height: 22px;
+  border-radius: 11px;
+  background-color: #d1d5db;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.toggle-switch.active,
+.toggle-btn.active,
+.toggle-switch[data-active="true"],
+.toggle-btn[data-active="true"] {
+  background-color: #3b82f6;
+}
+
+.toggle-switch::after,
+.toggle-btn::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease;
+}
+
+.toggle-switch.active::after,
+.toggle-btn.active::after,
+.toggle-switch[data-active="true"]::after,
+.toggle-btn[data-active="true"]::after {
+  transform: translateX(18px);
+}
+
+/* Small toggle variant */
+.toggle-switch-sm,
+.toggle-btn-sm {
+  width: 32px;
+  height: 18px;
+  min-height: 18px !important;
+  max-height: 18px;
+  border-radius: 9px;
+}
+
+.toggle-switch-sm::after,
+.toggle-btn-sm::after {
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+}
+
+.toggle-switch-sm.active::after,
+.toggle-btn-sm.active::after,
+.toggle-switch-sm[data-active="true"]::after,
+.toggle-btn-sm[data-active="true"]::after {
+  transform: translateX(14px);
+}
+
+/* Touch manipulation for better tap responsiveness */
+.property-panel button,
+.touch-manipulation,
+[data-toolbar] button,
+[data-panel] button {
+  touch-action: manipulation;
+}
+
+/* PWA Window Controls Overlay - Hide default title bar */
+@media (display-mode: window-controls-overlay) {
+  html {
+    /* Extend content into the title bar area */
+    --titlebar-height: env(titlebar-area-height, 0px);
+  }
+
+  /* Hide the title bar area completely by making it transparent */
+  body {
+    padding-top: env(titlebar-area-height, 0px);
+  }
+
+  /* Custom draggable title bar region */
+  .pwa-titlebar-drag {
+    position: fixed;
+    top: 0;
+    left: env(titlebar-area-x, 0);
+    width: env(titlebar-area-width, 100%);
+    height: env(titlebar-area-height, 0px);
+    -webkit-app-region: drag;
+    app-region: drag;
+    background: #ffffff;
+    z-index: 2147483649;
+  }
+}
+
+/* Standalone PWA mode */
+@media (display-mode: standalone) {
+  /* Ensure clean appearance */
+  html, body {
+    overflow-x: hidden;
+  }
+}
+
+/* ============================================
+   GLOBAL LOADER SIZES - Talio Fox Animation
+   Forces consistent sizing across all loaders
+   ============================================ */
+.talio-loader {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+/* Extra Small Loader (16px) - Buttons, inline */
+.talio-loader[data-loader-size="xs"] {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  max-width: 16px !important;
+  max-height: 16px !important;
+}
+
+/* Small Loader (24px) - Compact spaces */
+.talio-loader[data-loader-size="sm"] {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  max-width: 24px !important;
+  max-height: 24px !important;
+}
+
+/* Medium Loader (48px) - Default size */
+.talio-loader[data-loader-size="md"] {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  min-height: 48px !important;
+  max-width: 48px !important;
+  max-height: 48px !important;
+}
+
+/* Large Loader (64px) - Page loading states */
+.talio-loader[data-loader-size="lg"] {
+  width: 64px !important;
+  height: 64px !important;
+  min-width: 64px !important;
+  min-height: 64px !important;
+  max-width: 64px !important;
+  max-height: 64px !important;
+}
+
+/* Extra Large Loader (96px) - Full screen loading */
+.talio-loader[data-loader-size="xl"] {
+  width: 96px !important;
+  height: 96px !important;
+  min-width: 96px !important;
+  min-height: 96px !important;
+  max-width: 96px !important;
+  max-height: 96px !important;
+}
+
+/* Ensure SVG inside loader fills container properly */
+.talio-loader svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+}
+
+/* Theme CSS Variables */
+:root {
+  /* Default Blue Theme - Primary Colors */
+  --color-primary-50: #EFF6FF;
+  --color-primary-100: #DBEAFE;
+  --color-primary-200: #BFDBFE;
+  --color-primary-300: #93C5FD;
+  --color-primary-400: #60A5FA;
+  --color-primary-500: #3B82F6;
+  --color-primary-600: #2563EB;
+  --color-primary-700: #1D4ED8;
+  --color-primary-800: #1E40AF;
+  --color-primary-900: #1E3A8A;
+
+  /* Background Colors - White Sidebar Theme */
+  --color-bg-main: #F9FAFB;
+  --color-bg-card: #ffffff;
+  --color-bg-sidebar: #FFFFFF;
+  --color-bg-hover: #EFF6FF;
+
+  /* Text Colors - For White Sidebar with Accent Colors */
+  --color-text-primary: #1E40AF;
+  --color-text-secondary: #6B7280;
+
+  /* Accent Colors - For Special Cards */
+  --color-accent-profile: #1A295A;
+  --color-accent-gradient: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);
+}
+
+/* Apply theme colors to body and common elements */
+body {
+  background-color: var(--color-bg-main) !important;
+}
+
+/* Theme-aware stat card icon backgrounds */
+.stat-icon-blue { background-color: var(--color-primary-500) !important; }
+.stat-icon-green { background-color: var(--color-primary-600) !important; }
+.stat-icon-yellow { background-color: var(--color-primary-400) !important; }
+.stat-icon-purple { background-color: var(--color-primary-700) !important; }
+.stat-icon-teal { background-color: var(--color-primary-600) !important; }
+.stat-icon-indigo { background-color: var(--color-primary-800) !important; }
+.stat-icon-red { background-color: var(--color-primary-700) !important; }
+.stat-icon-orange { background-color: var(--color-primary-500) !important; }
+
+/* Theme-aware button backgrounds */
+.btn-theme-primary {
+  background-color: var(--color-primary-500) !important;
+  color: white !important;
+}
+.btn-theme-primary:hover {
+  background-color: var(--color-primary-600) !important;
+}
+.btn-theme-primary:disabled {
+  background-color: var(--color-primary-300) !important;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-theme-secondary {
+  background-color: var(--color-primary-100) !important;
+  color: var(--color-primary-700) !important;
+}
+.btn-theme-secondary:hover {
+  background-color: var(--color-primary-200) !important;
+}
+
+/* Theme-aware quick action cards */
+.quick-action-blue {
+  background-color: var(--color-primary-50) !important;
+}
+.quick-action-blue:hover {
+  background-color: var(--color-primary-100) !important;
+}
+.quick-action-blue .icon {
+  color: var(--color-primary-600) !important;
+}
+.quick-action-blue .text {
+  color: var(--color-primary-900) !important;
+}
+
+/* PWA Safe Area Support */
+html {
+  padding: 0 !important;
+  margin: 0 !important;
+  /* Disable pull-to-refresh */
+  overscroll-behavior-y: contain;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--color-bg-main);
+}
+
+body {
+  padding: 0 !important;
+  margin: 0 !important;
+  /* Disable pull-to-refresh */
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  height: 100%;
+  overflow: hidden;
+  position: fixed;
+  width: 100%;
+  background-color: var(--color-bg-main);
+}
+
+/* Main content area background */
+main {
+  background-color: var(--color-bg-main);
+}
+
+/* Page container background */
+.page-container {
+  background-color: transparent;
+}
+
+/* Fix HeroUI Input with outside labels - prevent overlap */
+[data-slot="base"][data-has-label="true"] {
+  margin-top: 0.25rem;
+}
+
+/* Ensure outside labels have proper spacing in forms */
+.form-input-outside-label {
+  margin-top: 0.5rem;
+}
+
+/* Hide scrollbar globally - keep scroll functionality */
+* {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+*::-webkit-scrollbar {
+  display: none;  /* Chrome, Safari, Opera */
+}
+
+/* Hide scrollbar utility */
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Show scrollbar when explicitly needed */
+  .scrollbar-show {
+    -ms-overflow-style: auto;
+    scrollbar-width: thin;
+  }
+  .scrollbar-show::-webkit-scrollbar {
+    display: block;
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-show::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-show::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 3px;
+  }
+}
+
+/* PWA Animations */
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+/* Property panel animations */
+@keyframes panel-fade-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.property-panel {
+  animation: panel-fade-in 0.15s ease-out;
+}
+
+:root {
+  --foreground-rgb: 0, 0, 0;
+  --background-start-rgb: 249, 250, 251;
+  --background-end-rgb: 249, 250, 251;
+}
+
+/* Dark mode disabled - App uses dark mode via .dark class */
+/* @media (prefers-color-scheme: dark) {
+  :root {
+    --foreground-rgb: 255, 255, 255;
+    --background-start-rgb: 0, 0, 0;
+    --background-end-rgb: 0, 0, 0;
+  }
+} */
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background-color: var(--color-bg-main, #F9FAFB);
+}
+
+/* ============================================
+   DARK MODE - Comprehensive Overrides
+   Applied when html.dark class is present
+   ============================================ */
+
+/* Dark mode root variables */
+html.dark {
+  --foreground-rgb: 226, 232, 240;
+  --background-start-rgb: 15, 23, 42;
+  --background-end-rgb: 15, 23, 42;
+  color-scheme: dark;
+}
+
+/* ---- Backgrounds ---- */
+html.dark body {
+  background-color: var(--color-bg-main) !important;
+  color: #E2E8F0;
+}
+
+/* bg-white → dark card color */
+html.dark .bg-white {
+  background-color: var(--color-bg-card, #1E293B) !important;
+}
+
+/* bg-gray-50 / bg-gray-100 → subtle dark bg */
+html.dark .bg-gray-50,
+html.dark .bg-slate-50 {
+  background-color: #1E293B !important;
+}
+
+html.dark .bg-gray-100,
+html.dark .bg-slate-100 {
+  background-color: #273548 !important;
+}
+
+html.dark .bg-gray-200,
+html.dark .bg-slate-200 {
+  background-color: #334155 !important;
+}
+
+html.dark .bg-gray-300 {
+  background-color: #475569 !important;
+}
+
+html.dark .bg-gray-400 {
+  background-color: #64748B !important;
+}
+
+/* ---- Colored light backgrounds (50 shades) → dark tinted ---- */
+html.dark .bg-blue-50,
+html.dark [class*="bg-blue-50/"],
+html.dark .bg-blue-50\/80 {
+  background-color: rgba(59, 130, 246, 0.12) !important;
+}
+
+html.dark .bg-green-50,
+html.dark [class*="bg-green-50/"],
+html.dark .bg-green-50\/80 {
+  background-color: rgba(16, 185, 129, 0.12) !important;
+}
+
+html.dark .bg-emerald-50,
+html.dark [class*="bg-emerald-50/"],
+html.dark .bg-emerald-50\/80 {
+  background-color: rgba(16, 185, 129, 0.12) !important;
+}
+
+html.dark .bg-red-50,
+html.dark [class*="bg-red-50/"],
+html.dark .bg-red-50\/80 {
+  background-color: rgba(239, 68, 68, 0.12) !important;
+}
+
+html.dark .bg-yellow-50,
+html.dark [class*="bg-yellow-50/"],
+html.dark .bg-yellow-50\/80 {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+}
+
+html.dark .bg-amber-50,
+html.dark [class*="bg-amber-50/"],
+html.dark .bg-amber-50\/80 {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+}
+
+html.dark .bg-purple-50,
+html.dark [class*="bg-purple-50/"],
+html.dark .bg-purple-50\/80 {
+  background-color: rgba(139, 92, 246, 0.12) !important;
+}
+
+html.dark .bg-indigo-50,
+html.dark [class*="bg-indigo-50/"] {
+  background-color: rgba(99, 102, 241, 0.12) !important;
+}
+
+html.dark .bg-pink-50,
+html.dark [class*="bg-pink-50/"] {
+  background-color: rgba(236, 72, 153, 0.12) !important;
+}
+
+html.dark .bg-rose-50,
+html.dark [class*="bg-rose-50/"],
+html.dark .bg-rose-50\/80 {
+  background-color: rgba(244, 63, 94, 0.12) !important;
+}
+
+html.dark .bg-orange-50,
+html.dark [class*="bg-orange-50/"] {
+  background-color: rgba(249, 115, 22, 0.12) !important;
+}
+
+html.dark .bg-teal-50,
+html.dark [class*="bg-teal-50/"] {
+  background-color: rgba(20, 184, 166, 0.12) !important;
+}
+
+html.dark .bg-cyan-50,
+html.dark [class*="bg-cyan-50/"] {
+  background-color: rgba(6, 182, 212, 0.12) !important;
+}
+
+/* ---- Colored light backgrounds (100 shades) → dark tinted ---- */
+html.dark .bg-blue-100 {
+  background-color: rgba(59, 130, 246, 0.18) !important;
+}
+
+html.dark .bg-green-100 {
+  background-color: rgba(16, 185, 129, 0.18) !important;
+}
+
+html.dark .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.18) !important;
+}
+
+html.dark .bg-red-100 {
+  background-color: rgba(239, 68, 68, 0.18) !important;
+}
+
+html.dark .bg-yellow-100 {
+  background-color: rgba(245, 158, 11, 0.18) !important;
+}
+
+html.dark .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.18) !important;
+}
+
+html.dark .bg-purple-100 {
+  background-color: rgba(139, 92, 246, 0.18) !important;
+}
+
+html.dark .bg-indigo-100 {
+  background-color: rgba(99, 102, 241, 0.18) !important;
+}
+
+html.dark .bg-pink-100 {
+  background-color: rgba(236, 72, 153, 0.18) !important;
+}
+
+html.dark .bg-rose-100 {
+  background-color: rgba(244, 63, 94, 0.18) !important;
+}
+
+html.dark .bg-orange-100 {
+  background-color: rgba(249, 115, 22, 0.18) !important;
+}
+
+html.dark .bg-teal-100 {
+  background-color: rgba(20, 184, 166, 0.18) !important;
+}
+
+html.dark .bg-cyan-100 {
+  background-color: rgba(6, 182, 212, 0.18) !important;
+}
+
+/* ---- Colored light backgrounds (200 shades) → dark tinted ---- */
+html.dark .bg-blue-200 {
+  background-color: rgba(59, 130, 246, 0.25) !important;
+}
+
+html.dark .bg-green-200 {
+  background-color: rgba(16, 185, 129, 0.25) !important;
+}
+
+html.dark .bg-red-200 {
+  background-color: rgba(239, 68, 68, 0.25) !important;
+}
+
+html.dark .bg-yellow-200 {
+  background-color: rgba(245, 158, 11, 0.25) !important;
+}
+
+html.dark .bg-purple-200 {
+  background-color: rgba(139, 92, 246, 0.25) !important;
+}
+
+html.dark .bg-orange-200 {
+  background-color: rgba(249, 115, 22, 0.25) !important;
+}
+
+/* ---- Colored text on dark (700/800 shades → lighter variants) ---- */
+html.dark .text-blue-800 {
+  color: #93C5FD !important;
+}
+
+html.dark .text-green-800 {
+  color: #6EE7B7 !important;
+}
+
+html.dark .text-red-800 {
+  color: #FCA5A5 !important;
+}
+
+html.dark .text-yellow-800 {
+  color: #FCD34D !important;
+}
+
+html.dark .text-purple-800 {
+  color: #C4B5FD !important;
+}
+
+html.dark .text-orange-800 {
+  color: #FDBA74 !important;
+}
+
+html.dark .text-indigo-800 {
+  color: #A5B4FC !important;
+}
+
+html.dark .text-teal-800 {
+  color: #5EEAD4 !important;
+}
+
+html.dark .text-pink-800 {
+  color: #F9A8D4 !important;
+}
+
+/* ---- Colored borders (200 shades → dark tinted) ---- */
+html.dark .border-blue-200 {
+  border-color: rgba(59, 130, 246, 0.3) !important;
+}
+
+html.dark .border-green-200 {
+  border-color: rgba(16, 185, 129, 0.3) !important;
+}
+
+html.dark .border-red-200 {
+  border-color: rgba(239, 68, 68, 0.3) !important;
+}
+
+html.dark .border-yellow-200 {
+  border-color: rgba(245, 158, 11, 0.3) !important;
+}
+
+html.dark .border-purple-200 {
+  border-color: rgba(139, 92, 246, 0.3) !important;
+}
+
+html.dark .border-orange-200 {
+  border-color: rgba(249, 115, 22, 0.3) !important;
+}
+
+html.dark .border-red-400 {
+  border-color: rgba(239, 68, 68, 0.5) !important;
+}
+
+html.dark .border-orange-400 {
+  border-color: rgba(249, 115, 22, 0.5) !important;
+}
+
+html.dark .border-yellow-200 {
+  border-color: rgba(245, 158, 11, 0.3) !important;
+}
+
+/* ---- Colored text on light bg (700 shades → brighter for dark) ---- */
+html.dark .text-blue-700 {
+  color: #60A5FA !important;
+}
+
+html.dark .text-green-700 {
+  color: #34D399 !important;
+}
+
+html.dark .text-purple-700 {
+  color: #A78BFA !important;
+}
+
+html.dark .text-orange-700 {
+  color: #FB923C !important;
+}
+
+html.dark .text-red-700 {
+  color: #F87171 !important;
+}
+
+html.dark .text-yellow-700 {
+  color: #FBBF24 !important;
+}
+
+html.dark .text-indigo-700 {
+  color: #818CF8 !important;
+}
+
+html.dark .text-teal-700 {
+  color: #2DD4BF !important;
+}
+
+html.dark .text-pink-700 {
+  color: #F472B6 !important;
+}
+
+html.dark .text-amber-700 {
+  color: #FBBF24 !important;
+}
+
+/* ---- Text colors ---- */
+html.dark .text-gray-900,
+html.dark .text-slate-900 {
+  color: #F1F5F9 !important;
+}
+
+html.dark .text-gray-800,
+html.dark .text-slate-800 {
+  color: #E2E8F0 !important;
+}
+
+html.dark .text-gray-700,
+html.dark .text-slate-700 {
+  color: #CBD5E1 !important;
+}
+
+html.dark .text-gray-600,
+html.dark .text-slate-600 {
+  color: #94A3B8 !important;
+}
+
+html.dark .text-gray-500,
+html.dark .text-slate-500 {
+  color: #94A3B8 !important;
+}
+
+html.dark .text-gray-400,
+html.dark .text-slate-400 {
+  color: #64748B !important;
+}
+
+html.dark .text-gray-300 {
+  color: #64748B !important;
+}
+
+html.dark .text-black {
+  color: #F1F5F9 !important;
+}
+
+/* ---- Borders - make subtle/invisible in dark mode ---- */
+html.dark .border-gray-200,
+html.dark .border-slate-200 {
+  border-color: rgba(51, 65, 85, 0.5) !important;
+}
+
+html.dark .border-gray-300,
+html.dark .border-slate-300 {
+  border-color: rgba(71, 85, 105, 0.5) !important;
+}
+
+html.dark .border-gray-100,
+html.dark .border-gray-100\/50,
+html.dark .border-slate-100 {
+  border-color: transparent !important;
+}
+
+html.dark .border-default-100:not([data-slot="input-wrapper"]):not([data-slot="trigger"]),
+html.dark .border-default-200:not([data-slot="input-wrapper"]):not([data-slot="trigger"]),
+html.dark .border-default-50:not([data-slot="input-wrapper"]):not([data-slot="trigger"]) {
+  border-color: transparent !important;
+}
+
+/* Remove borders from card-like containers in dark mode - rely on bg elevation */
+html.dark .bg-white.border:not(input):not(select):not(textarea),
+html.dark .bg-content1.border:not(input):not(select):not(textarea),
+html.dark [class*="bg-white"].border:not(input):not(select):not(textarea) {
+  border-color: transparent !important;
+}
+
+/* HeroUI Card borders → transparent */
+html.dark [data-slot="base"][class*="border"] {
+  border-color: transparent !important;
+}
+
+/* Dividers can remain subtle */
+html.dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(51, 65, 85, 0.5) !important;
+}
+
+html.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1E293B !important;
+}
+
+/* ---- Hover states ---- */
+html.dark .hover\:bg-gray-50:hover {
+  background-color: #334155 !important;
+}
+
+html.dark .hover\:bg-gray-100:hover {
+  background-color: #334155 !important;
+}
+
+html.dark .hover\:bg-gray-200:hover {
+  background-color: #475569 !important;
+}
+
+html.dark .hover\:bg-white:hover {
+  background-color: #334155 !important;
+}
+
+html.dark .hover\:text-gray-900:hover {
+  color: #F1F5F9 !important;
+}
+
+html.dark .hover\:text-gray-700:hover {
+  color: #CBD5E1 !important;
+}
+
+/* ---- Ring / Focus ---- */
+html.dark .ring-gray-200 {
+  --tw-ring-color: #334155 !important;
+}
+
+html.dark .focus\:ring-gray-200:focus {
+  --tw-ring-color: #334155 !important;
+}
+
+/* ---- Shadows ---- */
+html.dark .shadow-sm,
+html.dark .shadow-md,
+html.dark .shadow-lg,
+html.dark .shadow-xl {
+  --tw-shadow-color: rgba(0, 0, 0, 0.4);
+}
+
+/* ---- Inputs / Forms ---- */
+html.dark input[type="text"],
+html.dark input[type="email"],
+html.dark input[type="password"],
+html.dark input[type="tel"],
+html.dark input[type="number"],
+html.dark input[type="date"],
+html.dark input[type="time"],
+html.dark input[type="datetime-local"],
+html.dark input[type="month"],
+html.dark input[type="week"],
+html.dark input[type="url"],
+html.dark input[type="search"],
+html.dark select,
+html.dark textarea {
+  color: #E2E8F0 !important;
+  background-color: #1E293B !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748B !important;
+}
+
+/* ---- Scrollbar ---- */
+html.dark ::-webkit-scrollbar-track {
+  background: #1E293B;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #64748B;
+}
+
+/* ---- Header ---- */
+html.dark header,
+html.dark header.bg-white {
+  background-color: #1E293B !important;
+  border-color: #334155 !important;
+}
+
+/* ---- Bottom Nav ---- */
+html.dark .bottom-nav,
+html.dark .bottom-nav.bg-white {
+  background-color: #1E293B !important;
+  border-color: #334155 !important;
+}
+
+/* ---- PWA titlebar ---- */
+html.dark .pwa-titlebar-drag {
+  background: #1E293B;
+}
+
+/* ---- Recharts / Charts ---- */
+html.dark .recharts-default-tooltip {
+  background-color: #1E293B !important;
+  border-color: #334155 !important;
+  color: #E2E8F0 !important;
+}
+
+html.dark .recharts-cartesian-grid-horizontal line,
+html.dark .recharts-cartesian-grid-vertical line {
+  stroke: #334155;
+}
+
+html.dark .recharts-text {
+  fill: #94A3B8;
+}
+
+/* ---- Table overrides ---- */
+html.dark table:not(.no-mobile-scroll) thead {
+  background: #1E293B;
+}
+
+/* ---- HeroUI overrides ---- */
+html.dark [data-slot="base"] {
+  --heroui-content1: #1E293B;
+  --heroui-content2: #273548;
+  --heroui-content3: #334155;
+  --heroui-content4: #475569;
+  --heroui-default-50: #1E293B;
+  --heroui-default-100: #273548;
+  --heroui-default-200: #334155;
+}
+
+/* Modal overrides in dark mode */
+html.dark .modal-container,
+html.dark .modal {
+  background-color: #1E293B !important;
+}
+
+html.dark .modal-header {
+  background-color: #0F172A !important;
+  border-color: #334155 !important;
+  color: #F1F5F9 !important;
+}
+
+html.dark .modal-title {
+  color: #F1F5F9 !important;
+}
+
+html.dark .modal-body {
+  color: #E2E8F0 !important;
+}
+
+html.dark .modal-footer {
+  background-color: #0F172A !important;
+  border-color: #334155 !important;
+}
+
+html.dark .modal-label {
+  color: #CBD5E1 !important;
+}
+
+html.dark .modal-input,
+html.dark .modal-select,
+html.dark .modal-textarea {
+  background-color: #0F172A !important;
+  border: 1px solid #3E5166 !important;
+  color: #E2E8F0 !important;
+}
+
+html.dark .modal-input::placeholder,
+html.dark .modal-textarea::placeholder {
+  color: #64748B !important;
+}
+
+html.dark .modal-btn-secondary {
+  background-color: #334155 !important;
+  color: #E2E8F0 !important;
+  border-color: #273549 !important;
+}
+
+html.dark .modal-btn-secondary:hover {
+  background-color: #475569 !important;
+}
+
+html.dark .modal-close-btn {
+  color: #94A3B8 !important;
+}
+
+html.dark .modal-close-btn:hover {
+  background-color: #334155 !important;
+  color: #E2E8F0 !important;
+}
+
+/* MIRA backdrop in dark mode */
+html.dark .animate-mira-backdrop-in {
+  background-color: rgba(0, 0, 0, 0.8) !important;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* Animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+/* Backdrop fade-in animation with transparent black tint - no blur */
+@keyframes fadeInBackdrop {
+  from {
+    opacity: 0;
+    background-color: rgba(0, 0, 0, 0);
+  }
+  to {
+    opacity: 1;
+    background-color: rgba(0, 0, 0, 0.6);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeInBackdrop 0.5s ease-out forwards;
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+/* MIRA Modal Backdrop Animations - Light overlay without blur */
+@keyframes miraBackdropBlurIn {
+  from {
+    opacity: 0;
+    background-color: rgba(0, 0, 0, 0);
+  }
+  to {
+    opacity: 1;
+    background-color: rgba(0, 0, 0, 0.6);
+  }
+}
+
+@keyframes miraBackdropBlurOut {
+  from {
+    opacity: 1;
+    background-color: rgba(0, 0, 0, 0.6);
+  }
+  to {
+    opacity: 0;
+    background-color: rgba(0, 0, 0, 0);
+  }
+}
+
+.animate-mira-backdrop-in {
+  animation: miraBackdropBlurIn 0.3s ease-out forwards;
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+.animate-mira-backdrop-out {
+  animation: miraBackdropBlurOut 0.3s ease-in forwards;
+}
+
+/* MIRA Iframe Fade Animations */
+@keyframes miraIframeFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes miraIframeFadeOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+.animate-mira-iframe-in {
+  animation: miraIframeFadeIn 0.3s ease-out forwards;
+}
+
+.animate-mira-iframe-out {
+  animation: miraIframeFadeOut 0.3s ease-in forwards;
+}
+
+/* MIRA Sphere Spin Animation with Velocity Effect */
+@keyframes mira-spin {
+  0% {
+    transform: rotateY(0deg) rotateX(0deg);
+  }
+  15% {
+    transform: rotateY(90deg) rotateX(5deg);
+  }
+  30% {
+    transform: rotateY(180deg) rotateX(0deg);
+  }
+  50% {
+    transform: rotateY(270deg) rotateX(-5deg);
+  }
+  70% {
+    transform: rotateY(360deg) rotateX(0deg);
+  }
+  85% {
+    transform: rotateY(380deg) rotateX(2deg);
+  }
+  92% {
+    transform: rotateY(368deg) rotateX(-1deg);
+  }
+  100% {
+    transform: rotateY(360deg) rotateX(0deg);
+  }
+}
+
+.animate-mira-spin {
+  animation: mira-spin 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  transform-style: preserve-3d;
+}
+
+/* Modal Enter Animation */
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-modal-enter {
+  animation: modal-enter 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Overlay backdrop blur entrance/exit */
+@keyframes overlay-blur-in {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+}
+
+@keyframes overlay-blur-out {
+  from {
+    opacity: 1;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  to {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+  }
+}
+
+/* ============================================
+   HEROUI MODAL OVERRIDES - Global
+   Ensures all HeroUI modals have 30px radius,
+   blur backdrop, and smooth animation
+   ============================================ */
+[data-slot="backdrop"].backdrop-opacity-disabled,
+[data-slot="backdrop"],
+div[class*="backdrop-blur"] + div[role="dialog"],
+.z-50[data-slot="wrapper"] {
+  z-index: 99999 !important;
+}
+
+[data-slot="base"][role="dialog"],
+section[role="dialog"],
+div[role="dialog"] > section {
+  border-radius: 30px !important;
+}
+
+[data-slot="backdrop"] {
+  animation: overlay-blur-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+/* ============================================
+   MODAL OVERLAY - Performance Optimized
+   Uses tinted background instead of backdrop-blur
+   for better performance on mobile devices
+   ============================================ */
+
+/* Overlay backgrounds with transparent black tint + blur - GLOBAL STANDARD */
+/* All modals use rgba(0, 0, 0, 0.6) with 10px backdrop blur */
+.modal-overlay-bg {
+  background-color: rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.modal-overlay-dark {
+  background-color: rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.modal-overlay-light {
+  background-color: rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* Overlay with animation - no blur */
+@keyframes overlay-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-overlay-animated {
+  background-color: rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: overlay-blur-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Card Hover Effect */
+.card-hover {
+  transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Button Styles */
+.btn-primary {
+  @apply px-4 py-2 font-medium text-white transition-colors duration-200 rounded-lg bg-primary-500 hover:bg-primary-600;
+}
+
+.btn-secondary {
+  @apply px-4 py-2 font-medium text-gray-800 transition-colors duration-200 bg-gray-200 rounded-lg hover:bg-gray-300;
+}
+
+.btn-danger {
+  @apply px-4 py-2 font-medium text-white transition-colors duration-200 bg-red-500 rounded-lg hover:bg-red-600;
+}
+
+.btn-success {
+  @apply px-4 py-2 font-medium text-white transition-colors duration-200 bg-green-500 rounded-lg hover:bg-green-600;
+}
+
+/* ============================================
+   BUTTON CENTERING FIX - Global
+   Ensures button text stays centered when
+   loading spinners or icons are added
+   NOTE: Uses lower specificity so component styles can override
+   ============================================ */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.btn-success,
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.5rem;
+}
+
+/* Ensure flex children don't cause shift */
+.btn > * {
+  flex-shrink: 0;
+}
+
+/* Fix for buttons with loading state - prevent width change */
+button[disabled],
+[role="button"][disabled],
+.btn[disabled] {
+  pointer-events: none;
+}
+
+/* Input Styles */
+.input-field {
+  @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500;
+}
+
+/* Fix for input text color - ONLY for inputs with white backgrounds */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="tel"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="month"],
+input[type="week"],
+input[type="url"],
+input[type="search"],
+select,
+textarea {
+  color: #1f2937 !important;
+}
+
+input[type="text"]::placeholder,
+input[type="email"]::placeholder,
+input[type="password"]::placeholder,
+input[type="tel"]::placeholder,
+input[type="number"]::placeholder,
+input[type="search"]::placeholder,
+textarea::placeholder {
+  color: #9ca3af !important;
+}
+
+/* Badge Styles */
+.badge {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+}
+
+.badge-success {
+  @apply text-green-800 bg-green-100;
+}
+
+.badge-warning {
+  @apply text-yellow-800 bg-yellow-100;
+}
+
+.badge-danger {
+  @apply text-red-800 bg-red-100;
+}
+
+.badge-info {
+  @apply text-blue-800 bg-blue-100;
+}
+
+.badge-primary {
+  @apply bg-primary-100 text-primary-800;
+}
+
+/* Table Styles */
+.table-container {
+  @apply overflow-x-auto rounded-lg shadow-md;
+}
+
+.table {
+  @apply min-w-full divide-y divide-gray-200;
+}
+
+.table thead {
+  @apply bg-gray-50;
+}
+
+.table th {
+  @apply px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase;
+}
+
+.table td {
+  @apply px-6 py-4 text-sm text-gray-900 whitespace-nowrap;
+}
+
+.table tbody tr:hover {
+  @apply bg-gray-50;
+}
+
+/* Hide scrollbar utility */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;  /* Chrome, Safari and Opera */
+}
+
+/* Notification Banner Animation */
+@keyframes slideDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-slideDown {
+  animation: slideDown 0.3s ease-out forwards;
+}
+
+/* Floating Reaction Animation for Talio Meet */
+@keyframes float-up {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-400px) scale(1.5);
+    opacity: 0;
+  }
+}
+
+.animate-float-up {
+  animation: float-up 3s ease-out forwards;
+}
+
+/* ============================================
+   UNIFIED MODAL SYSTEM
+   All modals in the app should use these classes
+   ============================================ */
+
+/* Modal Overlay - The backdrop behind the modal with transparent white background */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow-y: auto;
+  background-color: rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: overlay-blur-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Modal Backdrop - Transparent black background - GLOBAL STANDARD */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  z-index: 99998;
+  animation: overlay-blur-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Modal Container - The white modal box */
+.modal-container {
+  position: relative;
+  z-index: 99999;
+  background-color: #ffffff;
+  border-radius: 30px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  width: 100%;
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: modal-enter 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Modal Size Variants */
+.modal-sm { max-width: 24rem; }    /* 384px */
+.modal-md { max-width: 28rem; }    /* 448px */
+.modal-lg { max-width: 32rem; }    /* 512px */
+.modal-xl { max-width: 36rem; }    /* 576px */
+.modal-2xl { max-width: 42rem; }   /* 672px */
+.modal-3xl { max-width: 48rem; }   /* 768px */
+.modal-4xl { max-width: 56rem; }   /* 896px */
+.modal-5xl { max-width: 64rem; }   /* 1024px */
+.modal-full { max-width: 95vw; }
+
+/* Modal Header */
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #e5e7eb;
+  background-color: #f9fafb;
+}
+
+.modal-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #111827;
+  margin: 0;
+}
+
+.modal-close-btn {
+  padding: 0.5rem;
+  border-radius: 9999px;
+  color: #6b7280;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close-btn:hover {
+  background-color: #e5e7eb;
+  color: #374151;
+}
+
+/* Modal Body */
+.modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem;
+}
+
+/* Modal Footer */
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #e5e7eb;
+  background-color: #f9fafb;
+}
+
+/* Modal Form Elements - Unified styling */
+.modal-input {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  color: #1f2937;
+  background-color: #ffffff;
+  transition: all 0.15s ease;
+}
+
+.modal-input:focus {
+  outline: none;
+  border-color: var(--color-primary-500, #3B82F6);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.modal-input::placeholder {
+  color: #9ca3af;
+}
+
+.modal-select {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  color: #1f2937;
+  background-color: #ffffff;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.modal-select:focus {
+  outline: none;
+  border-color: var(--color-primary-500, #3B82F6);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.modal-textarea {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  color: #1f2937;
+  background-color: #ffffff;
+  resize: vertical;
+  min-height: 5rem;
+  transition: all 0.15s ease;
+}
+
+.modal-textarea:focus {
+  outline: none;
+  border-color: var(--color-primary-500, #3B82F6);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.modal-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 0.375rem;
+}
+
+/* Modal Buttons */
+.modal-btn {
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: none;
+}
+
+.modal-btn-primary {
+  background-color: var(--color-primary-500, #3B82F6);
+  color: #ffffff;
+}
+
+.modal-btn-primary:hover {
+  background-color: var(--color-primary-600, #2563EB);
+}
+
+.modal-btn-primary:disabled {
+  background-color: var(--color-primary-300, #93C5FD);
+  cursor: not-allowed;
+}
+
+.modal-btn-secondary {
+  background-color: #ffffff;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
+.modal-btn-secondary:hover {
+  background-color: #f3f4f6;
+}
+
+.modal-btn-danger {
+  background-color: #ef4444;
+  color: #ffffff;
+}
+
+.modal-btn-danger:hover {
+  background-color: #dc2626;
+}
+
+.modal-btn-success {
+  background-color: #10b981;
+  color: #ffffff;
+}
+
+.modal-btn-success:hover {
+  background-color: #059669;
+}
+
+/* ── App Info page animations ── */
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInScale {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes shimmer {
+  0% { left: -100%; }
+  100% { left: 200%; }
+}
+
+/* ── Theme wave transition (View Transitions API) ── */
+
+/* Disable default crossfade — JS drives the clip-path animation */
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(sidebar),
+::view-transition-new(sidebar) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Pre-clip new snapshots at 0px from frame 0.
+   JS vars --vt-x/--vt-y are set BEFORE startViewTransition so
+   the CSS is already computed when the pseudo-elements appear.
+   This prevents the 1-frame flash of the full new snapshot. */
+::view-transition-new(root),
+::view-transition-new(sidebar) {
+  clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%));
+}
+
+/* During theme switch:
+   - Kill all CSS transitions so elements don't animate independently
+   - Give the sidebar its own view-transition-name so the VT API
+     captures it as a separate snapshot instead of it being a rogue
+     GPU compositing layer that paints above the VT overlay */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+html.theme-switching [data-vt-sidebar] {
+  view-transition-name: sidebar;
+}
